@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { collection, onSnapshot } from "firebase/firestore";
 import {
   Activity,
@@ -40,7 +41,7 @@ function formatDuration(minutes: number | null, minUnit: string, hrUnit: string)
 
 export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
   const { dict } = useLanguage();
-  const { firebaseUser } = useAuth();
+  const { firebaseUser, session } = useAuth();
   const [summary, setSummary] = useState<DashboardSummaryResponse>(initialSummary);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
@@ -329,6 +330,38 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
       {refreshError && (
         <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
           {refreshError}
+        </div>
+      )}
+
+      {session?.role === "mechanic" && (
+        <div className="flex flex-col justify-between gap-4 rounded-xl border border-blue-200 bg-gradient-to-r from-[#0F294A] to-[#173B69] p-5 text-white shadow-sm sm:flex-row sm:items-center dark:border-blue-900">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-blue-200 uppercase">
+              {dict.roles.mechanic} Workbench
+            </p>
+            <h2 className="mt-1 text-lg font-bold">
+              {dict.repairs.myJobsTitle}
+            </h2>
+            <p className="mt-0.5 text-xs text-blue-100/90">
+              {dict.repairs.subtitle}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              href="/assignments"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
+            >
+              <Sparkles className="h-4 w-4" />
+              {dict.nav.assignments}
+            </Link>
+            <Link
+              href="/repairs"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-semibold text-[#0F294A] transition hover:bg-blue-50"
+            >
+              <ClipboardCheck className="h-4 w-4" />
+              {dict.nav.repairs}
+            </Link>
+          </div>
         </div>
       )}
 

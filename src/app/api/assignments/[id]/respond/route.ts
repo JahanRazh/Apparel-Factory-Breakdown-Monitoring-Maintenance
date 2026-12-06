@@ -125,6 +125,7 @@ export async function POST(
             status: "assigned",
             assignedMechanicId: assignment.mechanicId,
             assignedMechanicName: assignment.mechanicName,
+            assignedAt: nowIso,
             updatedAt: nowIso,
           },
           { merge: true }
@@ -203,6 +204,7 @@ export async function POST(
         .set(
           {
             status: "accepted",
+            acceptedAt: nowIso,
             updatedAt: nowIso,
           },
           { merge: true }

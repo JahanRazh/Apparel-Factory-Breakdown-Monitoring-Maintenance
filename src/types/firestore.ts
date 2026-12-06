@@ -163,11 +163,38 @@ export interface BreakdownDocument {
   assignedMechanicName?: string | null;
   isEscalated?: boolean;
   escalationReason?: string | null;
+  assignedAt?: string | null;
+  acceptedAt?: string | null;
+  onTheWayAt?: string | null;
+  arrivedAt?: string | null;
   repairStartedAt?: string | null;
+  waitingPartsStartedAt?: string | null;
+  waitingPartsTotalMinutes?: number | null;
   repairCompletedAt?: string | null;
+  verifiedAt?: string | null;
+  verifiedBy?: string | null;
+  verifiedByName?: string | null;
   operationalAt?: string | null;
+  problemDiagnosis?: string | null;
+  repairActions?: string | null;
+  partsUsed?: string | null;
+  repairRemarks?: string | null;
+  completionNotes?: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface RepairLogDocument {
+  id: string;
+  breakdownId: string;
+  assignmentId?: string | null;
+  updatedBy: string;
+  updatedByName: string;
+  previousStatus: string;
+  newStatus: string;
+  remarks: string;
+  timestamp: string;
+  createdAt: string;
 }
 
 export type AssignmentMode = "automatic" | "supervisor_approval" | "manual";
@@ -228,7 +255,8 @@ export interface NotificationDocument {
     | "assignment_rejected"
     | "assignment_escalated"
     | "repair_started"
-    | "repair_completed";
+    | "repair_completed"
+    | "supervisor_verification_required";
   title: string;
   message: string;
   resourceType: string;

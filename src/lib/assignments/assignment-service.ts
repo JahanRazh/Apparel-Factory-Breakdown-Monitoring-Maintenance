@@ -230,6 +230,7 @@ export async function createOrDispatchAssignment(params: {
           activeAssignmentId: assignmentRef.id,
           assignedMechanicId: mechanic.id,
           assignedMechanicName: mechanic.fullName,
+          assignedAt: nowIso,
           isEscalated: false,
           escalationReason: null,
           updatedAt: nowIso,

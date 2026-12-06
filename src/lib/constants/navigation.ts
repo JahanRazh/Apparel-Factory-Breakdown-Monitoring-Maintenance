@@ -84,7 +84,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/repairs",
     iconName: "ClipboardCheck",
     phase: 5,
-    enabled: false,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "mechanic"],
   },
   {
