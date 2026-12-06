@@ -66,7 +66,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/mechanics",
     iconName: "Wrench",
     phase: 3,
-    enabled: false,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager"],
   },
   {

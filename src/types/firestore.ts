@@ -77,12 +77,51 @@ export interface MachineDocument {
   updatedAt: string;
 }
 
+export type MechanicAvailability =
+  | "available"
+  | "busy"
+  | "on_break"
+  | "off_duty"
+  | "inactive";
+
+export type SkillProficiency =
+  | "beginner"
+  | "intermediate"
+  | "advanced"
+  | "expert";
+
+export type EmploymentStatus = "active" | "on_leave" | "inactive";
+
+export interface MechanicSkill {
+  skill: string;
+  proficiency: SkillProficiency;
+}
+
+export interface MechanicDocument {
+  id: string;
+  mechanicCode: string;
+  userId?: string | null;
+  fullName: string;
+  employeeNumber: string;
+  email: string;
+  contactNumber: string;
+  skills: MechanicSkill[];
+  skillProficiency: SkillProficiency;
+  assignedModuleIds: string[];
+  availability: MechanicAvailability;
+  currentWorkload: number;
+  employmentStatus: EmploymentStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SystemSettingsDocument {
   id: string;
   factoryName: string;
   systemAbbreviation: string;
   defaultLanguage: SupportedLanguage;
   machineTypes: string[];
+  technicalSkills?: string[];
   assignmentWeights: {
     skillMatch: number;
     availability: number;

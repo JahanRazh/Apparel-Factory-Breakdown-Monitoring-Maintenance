@@ -65,46 +65,38 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
     }
   }, []);
 
-  // Real-time Firestore listener to automatically refresh metrics on live updates
+  // Real-time Firestore listeners to automatically refresh metrics on live updates
   useEffect(() => {
     if (!firebaseUser) return;
     const db = getFirebaseClientDb();
     if (!db) return;
 
-    let initialMachines = true;
-    let initialBreakdowns = true;
+    const watchedCollections = [
+      FIRESTORE_COLLECTIONS.MACHINES,
+      FIRESTORE_COLLECTIONS.BREAKDOWNS,
+      FIRESTORE_COLLECTIONS.MECHANICS,
+      FIRESTORE_COLLECTIONS.MODULES,
+    ];
 
-    const unsubMachines = onSnapshot(
-      collection(db, FIRESTORE_COLLECTIONS.MACHINES),
-      () => {
-        if (initialMachines) {
-          initialMachines = false;
-          return;
+    const unsubscribers = watchedCollections.map((collectionName) => {
+      let isInitialSnapshot = true;
+      return onSnapshot(
+        collection(db, collectionName),
+        () => {
+          if (isInitialSnapshot) {
+            isInitialSnapshot = false;
+            return;
+          }
+          void refreshSummary();
+        },
+        () => {
+          // Silently rely on manual/server polling if client listener is restricted
         }
-        void refreshSummary();
-      },
-      () => {
-        // Silently rely on server polling if client listener is restricted
-      }
-    );
-
-    const unsubBreakdowns = onSnapshot(
-      collection(db, FIRESTORE_COLLECTIONS.BREAKDOWNS),
-      () => {
-        if (initialBreakdowns) {
-          initialBreakdowns = false;
-          return;
-        }
-        void refreshSummary();
-      },
-      () => {
-        // Silently rely on server polling if client listener is restricted
-      }
-    );
+      );
+    });
 
     return () => {
-      unsubMachines();
-      unsubBreakdowns();
+      unsubscribers.forEach((unsub) => unsub());
     };
   }, [firebaseUser, refreshSummary]);
 
