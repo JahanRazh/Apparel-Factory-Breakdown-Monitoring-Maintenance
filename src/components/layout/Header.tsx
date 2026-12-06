@@ -1,9 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
-import { Loader2, LogOut, Menu, Shield } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { Bell, Loader2, LogOut, Menu, Shield } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { getFirebaseClientDb } from "@/lib/firebase/client";
+import { FIRESTORE_COLLECTIONS } from "@/types/firestore";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { USER_ROLES } from "@/lib/constants/roles";
@@ -16,8 +20,49 @@ interface HeaderProps {
 
 export function Header({ session, onOpenMobileMenu }: HeaderProps) {
   const { dict, t } = useLanguage();
-  const { logout } = useAuth();
+  const { logout, firebaseUser } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const loadUnread = async () => {
+      try {
+        const res = await fetch("/api/notifications", { cache: "no-store" });
+        if (res.ok && active) {
+          const data = (await res.json()) as { unreadCount?: number };
+          setUnreadCount(data.unreadCount || 0);
+        }
+      } catch {
+        // Ignore network errors
+      }
+    };
+    void loadUnread();
+
+    if (!firebaseUser) return () => { active = false; };
+    const db = getFirebaseClientDb();
+    if (!db) return () => { active = false; };
+
+    const q = query(
+      collection(db, FIRESTORE_COLLECTIONS.NOTIFICATIONS),
+      where("recipientId", "==", session.uid),
+      where("isRead", "==", false)
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        if (active) setUnreadCount(snap.size);
+      },
+      () => {
+        // Fallback silently to initial fetch
+      }
+    );
+
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [firebaseUser, session.uid]);
 
   const roleMeta = USER_ROLES[session.role];
 
@@ -61,6 +106,20 @@ export function Header({ session, onOpenMobileMenu }: HeaderProps) {
 
         <LanguageToggle compact />
         <ThemeToggle />
+
+        <Link
+          href="/notifications"
+          aria-label={dict.nav.notifications}
+          title={dict.nav.notifications}
+          className="relative inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 shadow-xs transition-colors hover:bg-slate-50 hover:text-[#0F294A] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white"
+        >
+          <Bell className="h-4 w-4" />
+          {unreadCount > 0 && (
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          )}
+        </Link>
 
         <button
           type="button"

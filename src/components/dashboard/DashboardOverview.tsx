@@ -27,6 +27,7 @@ import { FIRESTORE_COLLECTIONS } from "@/types/firestore";
 import type { DashboardSummaryResponse, RecentActivityItem } from "@/types/dashboard";
 import { StatCard } from "./StatCard";
 import { EmptyState } from "./EmptyState";
+import { AnalyticsChartsGrid } from "@/components/analytics/AnalyticsChartsGrid";
 
 interface DashboardOverviewProps {
   initialSummary: DashboardSummaryResponse;
@@ -79,6 +80,7 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
       FIRESTORE_COLLECTIONS.MODULES,
       FIRESTORE_COLLECTIONS.ASSIGNMENTS,
       FIRESTORE_COLLECTIONS.REPAIR_LOGS,
+      FIRESTORE_COLLECTIONS.SPARE_PARTS_REQUESTS,
     ];
 
     const unsubscribers = watchedCollections.map((collectionName) => {
@@ -464,10 +466,19 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
             </div>
           </div>
 
-          <div className="mt-4 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center dark:border-slate-800 dark:bg-slate-950/40">
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
-              {dict.dashboard.analyticsFoundation.emptyChartNotice}
-            </p>
+          <div className="mt-4">
+            {summary.analytics ? (
+              <AnalyticsChartsGrid
+                analytics={summary.analytics}
+                emptyNotice={dict.dashboard.analyticsFoundation.emptyChartNotice}
+              />
+            ) : (
+              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 p-6 text-center dark:border-slate-800 dark:bg-slate-950/40">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {dict.dashboard.analyticsFoundation.emptyChartNotice}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 

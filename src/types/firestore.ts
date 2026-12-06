@@ -256,7 +256,11 @@ export interface NotificationDocument {
     | "assignment_escalated"
     | "repair_started"
     | "repair_completed"
-    | "supervisor_verification_required";
+    | "supervisor_verification_required"
+    | "spare_part_requested"
+    | "spare_part_approved"
+    | "spare_part_rejected"
+    | "breakdown_overdue";
   title: string;
   message: string;
   resourceType: string;
@@ -285,6 +289,61 @@ export interface SystemSettingsDocument {
   autoAssignmentEnabled: boolean;
   updatedAt: string;
   updatedBy: string;
+}
+
+export interface SparePartStockMovement {
+  id: string;
+  type: "initial" | "restock" | "adjustment" | "repair_usage";
+  quantityDelta: number;
+  previousStock: number;
+  newStock: number;
+  remarks: string;
+  actorId: string;
+  actorName: string;
+  breakdownRef?: string | null;
+  timestamp: string;
+}
+
+export interface SparePartDocument {
+  id: string;
+  partCode: string;
+  partName: string;
+  category: string;
+  compatibleMachineTypes: string[];
+  unit: string;
+  stockQuantity: number;
+  minStockLevel: number;
+  unitCost: number;
+  location: string;
+  description: string;
+  stockMovements: SparePartStockMovement[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SparePartRequestStatus = "pending" | "approved" | "rejected";
+
+export interface SparePartRequestDocument {
+  id: string;
+  partId: string;
+  partCode: string;
+  partName: string;
+  unit: string;
+  quantity: number;
+  breakdownId: string;
+  breakdownRef: string;
+  machineNumber: string;
+  requestedBy: string;
+  requestedByName: string;
+  remarks: string;
+  status: SparePartRequestStatus;
+  reviewedBy?: string | null;
+  reviewedByName?: string | null;
+  reviewedAt?: string | null;
+  reviewRemarks?: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuditLogDocument {

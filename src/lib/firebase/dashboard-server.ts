@@ -1,5 +1,10 @@
 import { getAdminDb, isFirebaseAdminConfigured } from "./admin";
-import { FIRESTORE_COLLECTIONS } from "@/types/firestore";
+import { buildFactoryAnalytics } from "@/lib/reports/analytics";
+import {
+  FIRESTORE_COLLECTIONS,
+  type BreakdownDocument,
+  type MechanicDocument,
+} from "@/types/firestore";
 import type {
   DashboardStats,
   DashboardSummaryResponse,
@@ -257,12 +262,27 @@ export async function getDashboardSummary(): Promise<DashboardSummaryResponse> {
         : null,
   };
 
+  const allBreakdowns = breakdownsSnap.docs.map((doc) => ({
+    ...(doc.data() as BreakdownDocument),
+    id: doc.id,
+  }));
+  const allMechanics = mechanicsSnap.docs.map((doc) => ({
+    ...(doc.data() as MechanicDocument),
+    id: doc.id,
+  }));
+
+  const analytics = buildFactoryAnalytics({
+    breakdowns: allBreakdowns,
+    mechanics: allMechanics,
+  });
+
   return {
     stats,
     recentBreakdowns,
     recentAssignments,
     recentRepairs,
     pendingApprovals,
+    analytics,
     firebaseConnected: true,
     lastSyncedAt: new Date().toISOString(),
   };

@@ -1,3 +1,5 @@
+import type { FactoryAnalyticsData } from "@/lib/reports/analytics";
+
 export interface DashboardStats {
   totalMachines: number;
   workingMachines: number;
@@ -28,6 +30,7 @@ export interface DashboardSummaryResponse {
   recentAssignments: RecentActivityItem[];
   recentRepairs: RecentActivityItem[];
   pendingApprovals: RecentActivityItem[];
+  analytics?: FactoryAnalyticsData;
   firebaseConnected: boolean;
   lastSyncedAt: string;
 }
