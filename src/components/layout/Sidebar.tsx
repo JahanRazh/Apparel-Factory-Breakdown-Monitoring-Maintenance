@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { SIDEBAR_NAV_ITEMS, type NavItemConfig } from "@/lib/constants/navigation";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { PoweredByBadge } from "@/components/ui/PoweredByBadge";
 import type { UserRole } from "@/types/auth";
 
 const ICON_MAP: Record<
@@ -138,6 +139,7 @@ export function Sidebar({ role, mobileOpen, onCloseMobile }: SidebarProps) {
       <div className="shrink-0 border-t border-white/10 px-4 py-3 text-[11px] text-blue-200/75">
         <p className="font-semibold text-blue-100">{dict.common.serverVerified}</p>
         <p className="mt-0.5 truncate">{dict.brand.shortTagline}</p>
+        <PoweredByBadge variant="sidebar" />
       </div>
     </div>
   );

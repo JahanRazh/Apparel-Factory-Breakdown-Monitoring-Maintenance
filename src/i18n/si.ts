@@ -5,6 +5,8 @@ export const si = {
     systemName: "ඇඟලුම් කර්මාන්තශාලා යන්ත්‍ර බිඳවැටීම් නිරීක්ෂණ හා නඩත්තු කළමනාකරණ පද්ධතිය",
     shortTagline: "මධ්‍යගත කර්මාන්තශාලා නඩත්තු මෙහෙයුම්",
     copyright: "JK Garment නඩත්තු ඉංජිනේරු අංශය",
+    poweredBy: "බලගැන්වීම",
+    developerCompany: "CordeXGen Innovations (PVT) LTD",
   },
   common: {
     loading: "පූරණය වෙමින්...",

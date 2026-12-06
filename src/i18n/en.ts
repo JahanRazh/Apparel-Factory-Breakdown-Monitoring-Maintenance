@@ -5,6 +5,8 @@ export const en = {
     systemName: "Apparel Factory Breakdown Monitoring & Maintenance Management System",
     shortTagline: "Centralized Factory Maintenance Operations",
     copyright: "JK Garment Maintenance Engineering",
+    poweredBy: "Powered by",
+    developerCompany: "CordeXGen Innovations (PVT) LTD",
   },
   common: {
     loading: "Loading...",

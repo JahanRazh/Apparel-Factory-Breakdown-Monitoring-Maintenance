@@ -5,6 +5,7 @@ import { Factory } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { PoweredByBadge } from "@/components/ui/PoweredByBadge";
 
 interface AuthShellProps {
   maxWidthClass?: string;
@@ -45,9 +46,12 @@ export function AuthShell({
         {children}
       </main>
 
-      <footer className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-        &copy; {new Date().getFullYear()} {dict.brand.copyright} &middot;{" "}
-        {dict.brand.systemAbbr}
+      <footer className="flex flex-col items-center gap-2 px-4 py-4 text-center text-xs text-slate-500 dark:text-slate-400">
+        <p>
+          &copy; {new Date().getFullYear()} {dict.brand.copyright} &middot;{" "}
+          {dict.brand.systemAbbr}
+        </p>
+        <PoweredByBadge />
       </footer>
     </div>
   );
