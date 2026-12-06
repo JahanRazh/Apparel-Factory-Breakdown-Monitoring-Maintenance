@@ -39,7 +39,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/breakdowns",
     iconName: "AlertTriangle",
     phase: 4,
-    enabled: false,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "operator", "mechanic"],
   },
   {
@@ -75,7 +75,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/assignments",
     iconName: "Sparkles",
     phase: 4,
-    enabled: false,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "mechanic"],
   },
   {

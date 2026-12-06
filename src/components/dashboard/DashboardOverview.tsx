@@ -76,6 +76,8 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
       FIRESTORE_COLLECTIONS.BREAKDOWNS,
       FIRESTORE_COLLECTIONS.MECHANICS,
       FIRESTORE_COLLECTIONS.MODULES,
+      FIRESTORE_COLLECTIONS.ASSIGNMENTS,
+      FIRESTORE_COLLECTIONS.REPAIR_LOGS,
     ];
 
     const unsubscribers = watchedCollections.map((collectionName) => {

@@ -43,6 +43,9 @@ export async function GET() {
         Array.isArray(data.machineTypes) && data.machineTypes.length > 0
           ? data.machineTypes
           : DEFAULT_MACHINE_TYPES,
+      assignmentMode:
+        data.assignmentMode ||
+        ((data.autoAssignmentEnabled ?? true) ? "automatic" : "manual"),
       assignmentWeights: data.assignmentWeights || {
         skillMatch: 40,
         availability: 25,
@@ -116,6 +119,39 @@ export async function PATCH(request: NextRequest) {
         ? Boolean(body.autoAssignmentEnabled)
         : existing.autoAssignmentEnabled ?? true;
 
+    const rawMode = body.assignmentMode;
+    const assignmentMode =
+      rawMode === "automatic" ||
+      rawMode === "supervisor_approval" ||
+      rawMode === "manual"
+        ? rawMode
+        : existing.assignmentMode ||
+          (autoAssignmentEnabled ? "automatic" : "manual");
+
+    let assignmentWeights = existing.assignmentWeights || {
+      skillMatch: 40,
+      availability: 25,
+      proximity: 20,
+      workload: 15,
+    };
+    if (body.assignmentWeights && typeof body.assignmentWeights === "object") {
+      const w = body.assignmentWeights as Record<string, unknown>;
+      const skillMatch = Math.max(0, Math.round(Number(w.skillMatch ?? 40)));
+      const availability = Math.max(
+        0,
+        Math.round(Number(w.availability ?? 25))
+      );
+      const proximity = Math.max(0, Math.round(Number(w.proximity ?? 20)));
+      const workload = Math.max(0, Math.round(Number(w.workload ?? 15)));
+      if (skillMatch + availability + proximity + workload !== 100) {
+        return NextResponse.json(
+          { error: "Smart assignment weights must total exactly 100%." },
+          { status: 400 }
+        );
+      }
+      assignmentWeights = { skillMatch, availability, proximity, workload };
+    }
+
     if (!factoryName || machineTypes.length === 0) {
       return NextResponse.json(
         { error: "Factory name and at least one machine type are required." },
@@ -129,15 +165,11 @@ export async function PATCH(request: NextRequest) {
       systemAbbreviation,
       defaultLanguage,
       machineTypes,
-      assignmentWeights: existing.assignmentWeights || {
-        skillMatch: 40,
-        availability: 25,
-        proximity: 20,
-        workload: 15,
-      },
+      assignmentMode,
+      assignmentWeights,
       assignmentTimeoutMinutes,
       requireSupervisorVerification,
-      autoAssignmentEnabled,
+      autoAssignmentEnabled: assignmentMode !== "manual",
       updatedAt: new Date().toISOString(),
       updatedBy: authResult.session.uid,
     };

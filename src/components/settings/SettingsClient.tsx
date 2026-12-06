@@ -6,7 +6,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { AlertBanner } from "@/components/ui/AlertBanner";
 import type { SupportedLanguage } from "@/types/auth";
-import type { SystemSettingsDocument } from "@/types/firestore";
+import type {
+  AssignmentMode,
+  SystemSettingsDocument,
+} from "@/types/firestore";
 
 interface SettingsClientProps {
   initialSettings: SystemSettingsDocument;
@@ -61,9 +64,11 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
           systemAbbreviation: form.systemAbbreviation.trim(),
           defaultLanguage: form.defaultLanguage,
           machineTypes: form.machineTypes,
+          assignmentMode: form.assignmentMode || "automatic",
+          assignmentWeights: form.assignmentWeights,
           assignmentTimeoutMinutes: form.assignmentTimeoutMinutes,
           requireSupervisorVerification: form.requireSupervisorVerification,
-          autoAssignmentEnabled: form.autoAssignmentEnabled,
+          autoAssignmentEnabled: form.assignmentMode !== "manual",
         }),
       });
       const data = (await res.json()) as {
@@ -210,45 +215,156 @@ export function SettingsClient({ initialSettings }: SettingsClientProps) {
           </div>
         </section>
 
-        {/* Smart Assignment Defaults */}
+        {/* Smart Assignment Engine Configuration */}
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
           <h2 className="text-sm font-bold text-slate-900 dark:text-white">
             {dict.settings.assignmentSection}
           </h2>
           <div className="mt-4 space-y-4">
-            <div className="max-w-xs">
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
-                {dict.settings.assignmentTimeout}
-              </label>
-              <input
-                type="number"
-                min={1}
-                max={120}
-                value={form.assignmentTimeoutMinutes}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    assignmentTimeoutMinutes: Number(e.target.value) || 10,
-                  }))
-                }
-                className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0F294A] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-              />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {dict.settings.assignmentMode}
+                </label>
+                <select
+                  value={form.assignmentMode || "automatic"}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      assignmentMode: e.target.value as AssignmentMode,
+                      autoAssignmentEnabled: e.target.value !== "manual",
+                    }))
+                  }
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0F294A] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                  <option value="automatic">
+                    {dict.settings.assignmentModes.automatic}
+                  </option>
+                  <option value="supervisor_approval">
+                    {dict.settings.assignmentModes.supervisor_approval}
+                  </option>
+                  <option value="manual">
+                    {dict.settings.assignmentModes.manual}
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
+                  {dict.settings.assignmentTimeout}
+                </label>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={form.assignmentTimeoutMinutes}
+                  onChange={(e) =>
+                    setForm((p) => ({
+                      ...p,
+                      assignmentTimeoutMinutes: Number(e.target.value) || 10,
+                    }))
+                  }
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#0F294A] dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                />
+              </div>
             </div>
 
-            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
-              <input
-                type="checkbox"
-                checked={form.autoAssignmentEnabled}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    autoAssignmentEnabled: e.target.checked,
-                  }))
-                }
-                className="h-4 w-4 rounded border-slate-300"
-              />
-              {dict.settings.autoAssignment}
-            </label>
+            <div>
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                {dict.settings.assignmentWeightsTitle} (Total:{" "}
+                {form.assignmentWeights.skillMatch +
+                  form.assignmentWeights.availability +
+                  form.assignmentWeights.proximity +
+                  form.assignmentWeights.workload}
+                %)
+              </p>
+              <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div>
+                  <label className="block text-[11px] text-slate-500">
+                    {dict.settings.weightSkillMatch}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.assignmentWeights.skillMatch}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        assignmentWeights: {
+                          ...p.assignmentWeights,
+                          skillMatch: Number(e.target.value) || 0,
+                        },
+                      }))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-500">
+                    {dict.settings.weightAvailability}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.assignmentWeights.availability}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        assignmentWeights: {
+                          ...p.assignmentWeights,
+                          availability: Number(e.target.value) || 0,
+                        },
+                      }))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-500">
+                    {dict.settings.weightProximity}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.assignmentWeights.proximity}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        assignmentWeights: {
+                          ...p.assignmentWeights,
+                          proximity: Number(e.target.value) || 0,
+                        },
+                      }))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] text-slate-500">
+                    {dict.settings.weightWorkload}
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={form.assignmentWeights.workload}
+                    onChange={(e) =>
+                      setForm((p) => ({
+                        ...p,
+                        assignmentWeights: {
+                          ...p.assignmentWeights,
+                          workload: Number(e.target.value) || 0,
+                        },
+                      }))
+                    }
+                    className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  />
+                </div>
+              </div>
+            </div>
 
             <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-200">
               <input

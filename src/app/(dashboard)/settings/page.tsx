@@ -19,6 +19,7 @@ export default async function SettingsPage() {
     systemAbbreviation: "AF-BMMS",
     defaultLanguage: "en",
     machineTypes: DEFAULT_MACHINE_TYPES,
+    assignmentMode: "automatic",
     assignmentWeights: {
       skillMatch: 40,
       availability: 25,

@@ -115,6 +115,129 @@ export interface MechanicDocument {
   updatedAt: string;
 }
 
+export type ProblemCategory =
+  | "mechanical"
+  | "electrical"
+  | "needle_problem"
+  | "thread_problem"
+  | "motor_problem"
+  | "belt_problem"
+  | "other";
+
+export type BreakdownPriority = "low" | "medium" | "high" | "critical";
+
+export type BreakdownStatus =
+  | "reported"
+  | "assigned"
+  | "accepted"
+  | "on_the_way"
+  | "arrived"
+  | "repairing"
+  | "waiting_for_spare_parts"
+  | "repair_completed"
+  | "supervisor_verification"
+  | "machine_operational";
+
+export interface BreakdownDocument {
+  id: string;
+  referenceNumber: string;
+  moduleId: string;
+  moduleName: string;
+  lineId: string;
+  lineName: string;
+  machineId: string;
+  machineCode: string;
+  machineNumber: string;
+  machineType: string;
+  problemCategory: ProblemCategory;
+  problemDescription: string;
+  priority: BreakdownPriority;
+  photoDataUrl?: string | null;
+  reportedBy: string;
+  reportedByName: string;
+  reportedByRole: UserRole;
+  reportedAt: string;
+  status: BreakdownStatus;
+  activeAssignmentId?: string | null;
+  assignedMechanicId?: string | null;
+  assignedMechanicName?: string | null;
+  isEscalated?: boolean;
+  escalationReason?: string | null;
+  repairStartedAt?: string | null;
+  repairCompletedAt?: string | null;
+  operationalAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AssignmentMode = "automatic" | "supervisor_approval" | "manual";
+
+export type AssignmentStatus =
+  | "pending_approval"
+  | "assigned"
+  | "accepted"
+  | "rejected"
+  | "timed_out"
+  | "reassigned"
+  | "completed";
+
+export interface AssignmentScoreBreakdown {
+  totalScore: number;
+  skillScore: number;
+  availabilityScore: number;
+  proximityScore: number;
+  workloadScore: number;
+  matchedSkills: string[];
+  proximityReason: string;
+}
+
+export interface AssignmentDocument {
+  id: string;
+  breakdownId: string;
+  breakdownRef: string;
+  machineId: string;
+  machineNumber: string;
+  machineType: string;
+  moduleId: string;
+  moduleName: string;
+  mechanicId: string;
+  mechanicCode: string;
+  mechanicName: string;
+  mechanicUserId?: string | null;
+  assignmentType: "automatic" | "supervisor_approved" | "manual" | "reassigned";
+  status: AssignmentStatus;
+  suitabilityScore: number;
+  scoreBreakdown: AssignmentScoreBreakdown;
+  assignedBy: string;
+  assignedByName: string;
+  assignedAt: string;
+  expiresAt: string;
+  respondedAt?: string | null;
+  rejectionReason?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationDocument {
+  id?: string;
+  recipientId: string;
+  type:
+    | "breakdown_reported"
+    | "mechanic_assigned"
+    | "assignment_accepted"
+    | "assignment_rejected"
+    | "assignment_escalated"
+    | "repair_started"
+    | "repair_completed";
+  title: string;
+  message: string;
+  resourceType: string;
+  resourceId: string;
+  isRead: boolean;
+  readAt?: string | null;
+  createdAt: string;
+}
+
 export interface SystemSettingsDocument {
   id: string;
   factoryName: string;
@@ -122,6 +245,7 @@ export interface SystemSettingsDocument {
   defaultLanguage: SupportedLanguage;
   machineTypes: string[];
   technicalSkills?: string[];
+  assignmentMode?: AssignmentMode;
   assignmentWeights: {
     skillMatch: number;
     availability: number;
