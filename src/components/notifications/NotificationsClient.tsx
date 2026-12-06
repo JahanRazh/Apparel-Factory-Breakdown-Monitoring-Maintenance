@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
+import { subscribeSafely } from "@/lib/firebase/realtime";
 import {
   AlertTriangle,
   Bell,
@@ -49,35 +50,24 @@ export function NotificationsClient({
     const db = getFirebaseClientDb();
     if (!db) return;
 
-    let initial = true;
     const q = query(
       collection(db, FIRESTORE_COLLECTIONS.NOTIFICATIONS),
       where("recipientId", "==", session.uid)
     );
 
-    const unsub = onSnapshot(
-      q,
-      async () => {
-        if (initial) {
-          initial = false;
-          return;
+    const unsub = subscribeSafely(q, async () => {
+      try {
+        const res = await fetch("/api/notifications", { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            notifications?: NotificationDocument[];
+          };
+          if (data.notifications) setNotifications(data.notifications);
         }
-        try {
-          const res = await fetch("/api/notifications", { cache: "no-store" });
-          if (res.ok) {
-            const data = (await res.json()) as {
-              notifications?: NotificationDocument[];
-            };
-            if (data.notifications) setNotifications(data.notifications);
-          }
-        } catch {
-          // Ignore silent refresh errors
-        }
-      },
-      () => {
-        // Ignore listener error
+      } catch {
+        // Ignore silent refresh errors
       }
-    );
+    });
 
     return () => unsub();
   }, [firebaseUser, session]);

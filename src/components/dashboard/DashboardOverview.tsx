@@ -2,7 +2,8 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
+import { collection, limit, orderBy, query } from "firebase/firestore";
+import { subscribeSafely } from "@/lib/firebase/realtime";
 import {
   Activity,
   AlertTriangle,
@@ -74,12 +75,9 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
     if (!db) return;
 
     const watchedCollections = [
-      FIRESTORE_COLLECTIONS.MACHINES,
       FIRESTORE_COLLECTIONS.BREAKDOWNS,
+      FIRESTORE_COLLECTIONS.MACHINES,
       FIRESTORE_COLLECTIONS.MECHANICS,
-      FIRESTORE_COLLECTIONS.MODULES,
-      FIRESTORE_COLLECTIONS.ASSIGNMENTS,
-      FIRESTORE_COLLECTIONS.SPARE_PARTS_REQUESTS,
     ];
 
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -90,26 +88,16 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
       }, 900);
     };
 
-    const unsubscribers = watchedCollections.map((collectionName) => {
-      let isInitialSnapshot = true;
+    const unsubscribers = watchedCollections.map((collectionName, idx) => {
       const q = query(
         collection(db, collectionName),
         orderBy("updatedAt", "desc"),
         limit(1)
       );
-      return onSnapshot(
-        q,
-        () => {
-          if (isInitialSnapshot) {
-            isInitialSnapshot = false;
-            return;
-          }
-          scheduleRefresh();
-        },
-        () => {
-          // Silently rely on manual/server polling if client listener is restricted
-        }
-      );
+      return subscribeSafely(q, scheduleRefresh, {
+        skipInitial: true,
+        delayMs: 80 + idx * 40,
+      });
     });
 
     return () => {

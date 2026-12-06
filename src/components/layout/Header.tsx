@@ -2,7 +2,8 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { collection, query, where } from "firebase/firestore";
+import { subscribeSafely } from "@/lib/firebase/realtime";
 import { Bell, Loader2, LogOut, Menu, Shield } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -48,14 +49,12 @@ export function Header({ session, onOpenMobileMenu }: HeaderProps) {
       where("recipientId", "==", session.uid),
       where("isRead", "==", false)
     );
-    const unsub = onSnapshot(
+    const unsub = subscribeSafely(
       q,
       (snap) => {
         if (active) setUnreadCount(snap.size);
       },
-      () => {
-        // Fallback silently to initial fetch
-      }
+      { skipInitial: false, delayMs: 120 }
     );
 
     return () => {

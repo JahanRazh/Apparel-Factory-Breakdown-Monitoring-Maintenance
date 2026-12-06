@@ -1,6 +1,11 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import {
+  getFirestore,
+  initializeFirestore,
+  memoryLocalCache,
+  type Firestore,
+} from "firebase/firestore";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -21,6 +26,7 @@ export function isFirebaseClientConfigured(): boolean {
 }
 
 let cachedApp: FirebaseApp | null = null;
+let cachedDb: Firestore | null = null;
 
 export function getFirebaseClientApp(): FirebaseApp | null {
   if (!isFirebaseClientConfigured()) {
@@ -39,6 +45,18 @@ export function getFirebaseClientAuth(): Auth | null {
 }
 
 export function getFirebaseClientDb(): Firestore | null {
+  if (cachedDb) return cachedDb;
   const app = getFirebaseClientApp();
-  return app ? getFirestore(app) : null;
+  if (!app) return null;
+
+  try {
+    cachedDb = initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+      localCache: memoryLocalCache(),
+    });
+  } catch {
+    // Fallback if Firestore was already initialized across Next.js HMR reloads
+    cachedDb = getFirestore(app);
+  }
+  return cachedDb;
 }

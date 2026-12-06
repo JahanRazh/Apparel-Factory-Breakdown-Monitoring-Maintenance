@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, limit, orderBy, query } from "firebase/firestore";
+import { subscribeSafely } from "@/lib/firebase/realtime";
 import {
   AlertTriangle,
   Camera,
@@ -137,30 +138,24 @@ export function BreakdownsClient({
     const db = getFirebaseClientDb();
     if (!db) return;
 
-    let initial = true;
-    const unsub = onSnapshot(
+    const q = query(
       collection(db, FIRESTORE_COLLECTIONS.BREAKDOWNS),
-      async () => {
-        if (initial) {
-          initial = false;
-          return;
-        }
-        try {
-          const res = await fetch("/api/breakdowns", { cache: "no-store" });
-          if (res.ok) {
-            const data = (await res.json()) as {
-              breakdowns?: BreakdownDocument[];
-            };
-            if (data.breakdowns) setBreakdowns(data.breakdowns);
-          }
-        } catch {
-          // Ignore silent refresh error
-        }
-      },
-      () => {
-        // Silently ignore client listener restrictions
-      }
+      orderBy("updatedAt", "desc"),
+      limit(1)
     );
+    const unsub = subscribeSafely(q, async () => {
+      try {
+        const res = await fetch("/api/breakdowns", { cache: "no-store" });
+        if (res.ok) {
+          const data = (await res.json()) as {
+            breakdowns?: BreakdownDocument[];
+          };
+          if (data.breakdowns) setBreakdowns(data.breakdowns);
+        }
+      } catch {
+        // Ignore silent refresh error
+      }
+    });
 
     return () => unsub();
   }, [firebaseUser]);
