@@ -19,6 +19,7 @@ export interface NavItemConfig {
     | "Settings"
     | "ShieldCheck";
   phase: 1 | 2 | 3 | 4 | 5 | 6;
+  enabled: boolean;
   allowedRoles: UserRole[];
 }
 
@@ -29,6 +30,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/dashboard",
     iconName: "LayoutDashboard",
     phase: 1,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "operator", "mechanic"],
   },
   {
@@ -37,6 +39,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/breakdowns",
     iconName: "AlertTriangle",
     phase: 4,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "operator", "mechanic"],
   },
   {
@@ -45,6 +48,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/machines",
     iconName: "Cog",
     phase: 2,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor"],
   },
   {
@@ -53,6 +57,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/modules",
     iconName: "Factory",
     phase: 2,
+    enabled: true,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor"],
   },
   {
@@ -61,6 +66,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/mechanics",
     iconName: "Wrench",
     phase: 3,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager"],
   },
   {
@@ -69,6 +75,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/assignments",
     iconName: "Sparkles",
     phase: 4,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "mechanic"],
   },
   {
@@ -77,6 +84,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/repairs",
     iconName: "ClipboardCheck",
     phase: 5,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "mechanic"],
   },
   {
@@ -85,6 +93,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/spare-parts",
     iconName: "Package",
     phase: 6,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager", "mechanic"],
   },
   {
@@ -93,6 +102,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/notifications",
     iconName: "Bell",
     phase: 6,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor", "operator", "mechanic"],
   },
   {
@@ -101,6 +111,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/reports",
     iconName: "BarChart3",
     phase: 6,
+    enabled: false,
     allowedRoles: ["super_admin", "maintenance_manager", "supervisor"],
   },
   {
@@ -109,6 +120,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/users",
     iconName: "Users",
     phase: 2,
+    enabled: true,
     allowedRoles: ["super_admin"],
   },
   {
@@ -117,6 +129,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/settings",
     iconName: "Settings",
     phase: 2,
+    enabled: true,
     allowedRoles: ["super_admin"],
   },
   {
@@ -125,6 +138,7 @@ export const SIDEBAR_NAV_ITEMS: NavItemConfig[] = [
     href: "/audit-logs",
     iconName: "ShieldCheck",
     phase: 6,
+    enabled: false,
     allowedRoles: ["super_admin"],
   },
 ];

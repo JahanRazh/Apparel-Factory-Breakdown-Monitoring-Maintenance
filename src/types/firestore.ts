@@ -29,11 +29,60 @@ export interface RoleDocument {
   updatedAt: string;
 }
 
+export interface ProductionModuleDocument {
+  id: string;
+  code: string;
+  name: string;
+  location: string;
+  description: string;
+  supervisorIds: string[];
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductionLineDocument {
+  id: string;
+  moduleId: string;
+  code: string;
+  name: string;
+  description: string;
+  targetCapacity: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type MachineStatus =
+  | "operational"
+  | "breakdown"
+  | "under_maintenance"
+  | "inactive";
+
+export interface MachineDocument {
+  id: string;
+  machineCode: string;
+  machineNumber: string;
+  machineType: string;
+  brand: string;
+  model: string;
+  serialNumber: string;
+  moduleId: string;
+  lineId: string;
+  status: MachineStatus;
+  installationDate: string;
+  description: string;
+  isArchived: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface SystemSettingsDocument {
   id: string;
   factoryName: string;
   systemAbbreviation: string;
   defaultLanguage: SupportedLanguage;
+  machineTypes: string[];
   assignmentWeights: {
     skillMatch: number;
     availability: number;

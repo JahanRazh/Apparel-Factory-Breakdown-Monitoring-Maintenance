@@ -95,10 +95,14 @@ export async function getDashboardSummary(): Promise<DashboardSummaryResponse> {
       ),
   ]);
 
+  let totalMachines = 0;
   let workingMachines = 0;
   let machinesUnderBreakdown = 0;
   machinesSnap.forEach((doc) => {
-    const status = String(doc.data().status || "").toLowerCase();
+    const data = doc.data();
+    if (data.isArchived === true) return;
+    totalMachines += 1;
+    const status = String(data.status || "").toLowerCase();
     if (status === "operational") workingMachines += 1;
     if (status === "breakdown" || status === "under_maintenance") {
       machinesUnderBreakdown += 1;
@@ -235,7 +239,7 @@ export async function getDashboardSummary(): Promise<DashboardSummaryResponse> {
   });
 
   const stats: DashboardStats = {
-    totalMachines: machinesSnap.size,
+    totalMachines,
     workingMachines,
     machinesUnderBreakdown,
     totalProductionModules: modulesSnap.size,

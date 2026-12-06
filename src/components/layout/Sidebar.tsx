@@ -92,11 +92,10 @@ export function Sidebar({ role, mobileOpen, onCloseMobile }: SidebarProps) {
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
         {visibleItems.map((item) => {
           const Icon = ICON_MAP[item.iconName];
-          const isImplemented = item.phase === 1;
           const isActive =
             pathname === item.href || pathname.startsWith(`${item.href}/`);
 
-          if (isImplemented) {
+          if (item.enabled) {
             return (
               <Link
                 key={item.id}
@@ -111,15 +110,6 @@ export function Sidebar({ role, mobileOpen, onCloseMobile }: SidebarProps) {
                 <span className="flex items-center gap-3">
                   <Icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{t(item.labelKey)}</span>
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    isActive
-                      ? "bg-[#0F294A]/10 text-[#0F294A]"
-                      : "bg-emerald-400/20 text-emerald-200"
-                  }`}
-                >
-                  {dict.common.active}
                 </span>
               </Link>
             );
