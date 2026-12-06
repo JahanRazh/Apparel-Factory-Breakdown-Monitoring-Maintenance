@@ -6,6 +6,30 @@ import type {
   SparePartRequestDocument,
 } from "@/types/firestore";
 
+export const BREAKDOWN_METRICS_FIELDS = [
+  "referenceNumber",
+  "moduleId",
+  "moduleName",
+  "machineId",
+  "machineCode",
+  "machineNumber",
+  "machineType",
+  "problemCategory",
+  "problemDescription",
+  "assignedMechanicId",
+  "status",
+  "reportedAt",
+  "assignedAt",
+  "acceptedAt",
+  "arrivedAt",
+  "repairStartedAt",
+  "waitingPartsStartedAt",
+  "waitingPartsTotalMinutes",
+  "repairCompletedAt",
+  "operationalAt",
+  "createdAt",
+] as const;
+
 export interface DailyTrendPoint {
   date: string;
   breakdowns: number;

@@ -1,7 +1,10 @@
 import React from "react";
 import { requireServerSession } from "@/lib/firebase/auth-server";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
-import { buildFactoryAnalytics } from "@/lib/reports/analytics";
+import {
+  BREAKDOWN_METRICS_FIELDS,
+  buildFactoryAnalytics,
+} from "@/lib/reports/analytics";
 import {
   FIRESTORE_COLLECTIONS,
   type BreakdownDocument,
@@ -30,7 +33,10 @@ export default async function ReportsPage() {
   if (isFirebaseAdminConfigured()) {
     const db = getAdminDb();
     const [bSnap, mechSnap, modSnap, partsSnap, reqSnap] = await Promise.all([
-      db.collection(FIRESTORE_COLLECTIONS.BREAKDOWNS).get(),
+      db
+        .collection(FIRESTORE_COLLECTIONS.BREAKDOWNS)
+        .select(...BREAKDOWN_METRICS_FIELDS)
+        .get(),
       db.collection(FIRESTORE_COLLECTIONS.MECHANICS).get(),
       db
         .collection(FIRESTORE_COLLECTIONS.MODULES)

@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { verifyRequestSession } from "@/lib/firebase/auth-server";
-import { buildFactoryAnalytics } from "@/lib/reports/analytics";
+import {
+  BREAKDOWN_METRICS_FIELDS,
+  buildFactoryAnalytics,
+} from "@/lib/reports/analytics";
 import {
   FIRESTORE_COLLECTIONS,
   type BreakdownDocument,
@@ -33,7 +36,10 @@ export async function GET(request: NextRequest) {
 
     const [breakdownsSnap, mechanicsSnap, partsSnap, reqSnap] =
       await Promise.all([
-        db.collection(FIRESTORE_COLLECTIONS.BREAKDOWNS).get(),
+        db
+          .collection(FIRESTORE_COLLECTIONS.BREAKDOWNS)
+          .select(...BREAKDOWN_METRICS_FIELDS)
+          .get(),
         db.collection(FIRESTORE_COLLECTIONS.MECHANICS).get(),
         db.collection(FIRESTORE_COLLECTIONS.SPARE_PARTS).get(),
         db.collection(FIRESTORE_COLLECTIONS.SPARE_PARTS_REQUESTS).get(),

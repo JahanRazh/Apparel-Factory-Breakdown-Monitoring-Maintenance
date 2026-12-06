@@ -1,5 +1,8 @@
 import { getAdminDb, isFirebaseAdminConfigured } from "./admin";
-import { buildFactoryAnalytics } from "@/lib/reports/analytics";
+import {
+  BREAKDOWN_METRICS_FIELDS,
+  buildFactoryAnalytics,
+} from "@/lib/reports/analytics";
 import {
   FIRESTORE_COLLECTIONS,
   type BreakdownDocument,
@@ -74,10 +77,16 @@ export async function getDashboardSummary(): Promise<DashboardSummaryResponse> {
     db.collection(FIRESTORE_COLLECTIONS.MECHANICS).get(),
     db
       .collection(FIRESTORE_COLLECTIONS.BREAKDOWNS)
+      .select(...BREAKDOWN_METRICS_FIELDS)
       .orderBy("reportedAt", "desc")
-      .limit(50)
+      .limit(500)
       .get()
-      .catch(() => db.collection(FIRESTORE_COLLECTIONS.BREAKDOWNS).get()),
+      .catch(() =>
+        db
+          .collection(FIRESTORE_COLLECTIONS.BREAKDOWNS)
+          .select(...BREAKDOWN_METRICS_FIELDS)
+          .get()
+      ),
     db
       .collection(FIRESTORE_COLLECTIONS.ASSIGNMENTS)
       .orderBy("createdAt", "desc")

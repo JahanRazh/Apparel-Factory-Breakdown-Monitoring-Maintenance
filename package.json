@@ -9,6 +9,7 @@
     "start": "node ./node_modules/next/dist/bin/next start",
     "lint": "node ./node_modules/next/dist/bin/next lint",
     "typecheck": "node ./node_modules/typescript/bin/tsc --noEmit",
+    "test:verify": "node ./node_modules/tsx/dist/cli.mjs scripts/verify-system.ts",
     "setup:super-admin": "node ./node_modules/tsx/dist/cli.mjs scripts/create-super-admin.ts"
   },
   "dependencies": {

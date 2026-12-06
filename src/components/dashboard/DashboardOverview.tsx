@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { collection, onSnapshot } from "firebase/firestore";
+import { collection, limit, onSnapshot, orderBy, query } from "firebase/firestore";
 import {
   Activity,
   AlertTriangle,
@@ -67,7 +67,7 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
     }
   }, []);
 
-  // Real-time Firestore listeners to automatically refresh metrics on live updates
+  // Real-time Firestore listeners (bounded to 1 latest doc per collection + debounced for Spark Plan efficiency)
   useEffect(() => {
     if (!firebaseUser) return;
     const db = getFirebaseClientDb();
@@ -79,20 +79,32 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
       FIRESTORE_COLLECTIONS.MECHANICS,
       FIRESTORE_COLLECTIONS.MODULES,
       FIRESTORE_COLLECTIONS.ASSIGNMENTS,
-      FIRESTORE_COLLECTIONS.REPAIR_LOGS,
       FIRESTORE_COLLECTIONS.SPARE_PARTS_REQUESTS,
     ];
 
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleRefresh = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        void refreshSummary();
+      }, 900);
+    };
+
     const unsubscribers = watchedCollections.map((collectionName) => {
       let isInitialSnapshot = true;
-      return onSnapshot(
+      const q = query(
         collection(db, collectionName),
+        orderBy("updatedAt", "desc"),
+        limit(1)
+      );
+      return onSnapshot(
+        q,
         () => {
           if (isInitialSnapshot) {
             isInitialSnapshot = false;
             return;
           }
-          void refreshSummary();
+          scheduleRefresh();
         },
         () => {
           // Silently rely on manual/server polling if client listener is restricted
@@ -101,6 +113,7 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
     });
 
     return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
       unsubscribers.forEach((unsub) => unsub());
     };
   }, [firebaseUser, refreshSummary]);
