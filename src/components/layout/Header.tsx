@@ -83,6 +83,15 @@ export function Header({ session, onOpenMobileMenu }: HeaderProps) {
           <Menu className="h-5 w-5" />
         </button>
 
+        <div className="min-w-0 sm:hidden">
+          <p className="truncate text-xs font-bold text-[#0F294A] dark:text-white">
+            {dict.brand.systemAbbr}
+          </p>
+          <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+            {session.fullName}
+          </p>
+        </div>
+
         <div className="hidden sm:block">
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {dict.dashboard.welcomePrefix}{" "}

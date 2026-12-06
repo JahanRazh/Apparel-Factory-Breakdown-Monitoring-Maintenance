@@ -266,7 +266,7 @@ export function ReportsClient({
 
         {activeTab === "daily" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div>
+            <div className="overflow-x-auto">
               <h3 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
                 Daily Breakdown Report
               </h3>
@@ -292,7 +292,7 @@ export function ReportsClient({
               </table>
             </div>
 
-            <div>
+            <div className="overflow-x-auto">
               <h3 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
                 Weekly Breakdown Report
               </h3>
@@ -321,7 +321,8 @@ export function ReportsClient({
         )}
 
         {activeTab === "monthly" && (
-          <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[420px] text-left text-xs">
             <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
               <tr>
                 <th className="py-2">Month</th>
@@ -340,12 +341,13 @@ export function ReportsClient({
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         )}
 
         {activeTab === "module" && (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div>
+            <div className="overflow-x-auto">
               <h3 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
                 Module-Wise Breakdown & Downtime
               </h3>
@@ -371,7 +373,7 @@ export function ReportsClient({
               </table>
             </div>
 
-            <div>
+            <div className="overflow-x-auto">
               <h3 className="mb-2 text-xs font-bold tracking-wide text-slate-500 uppercase">
                 Machine-Wise Breakdown Report
               </h3>
@@ -402,7 +404,8 @@ export function ReportsClient({
         )}
 
         {activeTab === "mechanic" && (
-          <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[540px] text-left text-xs">
             <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
               <tr>
                 <th className="py-2">Mechanic ID</th>
@@ -425,11 +428,13 @@ export function ReportsClient({
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         )}
 
         {activeTab === "spare_parts" && (
-          <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[500px] text-left text-xs">
             <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
               <tr>
                 <th className="py-2">Part Code</th>
@@ -454,7 +459,8 @@ export function ReportsClient({
                 </tr>
               ))}
             </tbody>
-          </table>
+            </table>
+          </div>
         )}
       </div>
     </div>
