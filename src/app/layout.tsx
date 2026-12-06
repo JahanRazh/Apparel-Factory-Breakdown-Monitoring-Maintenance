@@ -17,7 +17,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-screen bg-[#F4F6F9] font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-[#F4F6F9] font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"
+      >
         <ThemeProvider>
           <LanguageProvider>
             <AuthProvider>{children}</AuthProvider>

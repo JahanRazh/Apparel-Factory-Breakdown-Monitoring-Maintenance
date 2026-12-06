@@ -311,7 +311,10 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
         <div className="flex items-center gap-3 self-start sm:self-center">
           <div className="text-right text-xs text-slate-500 dark:text-slate-400">
             <p>{dict.dashboard.lastSynced}</p>
-            <p className="font-mono font-medium text-slate-700 dark:text-slate-200">
+            <p
+              suppressHydrationWarning
+              className="font-mono font-medium text-slate-700 dark:text-slate-200"
+            >
               {new Date(summary.lastSyncedAt).toLocaleTimeString()}
             </p>
           </div>
@@ -401,7 +404,10 @@ export function DashboardOverview({ initialSummary }: DashboardOverviewProps) {
                             {item.status}
                           </span>
                         )}
-                        <p className="mt-1 text-[11px] text-slate-400">
+                        <p
+                          suppressHydrationWarning
+                          className="mt-1 text-[11px] text-slate-400"
+                        >
                           {new Date(item.timestamp).toLocaleString()}
                         </p>
                       </div>
