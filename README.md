@@ -5,7 +5,7 @@
 > A centralized, real-time, web-only enterprise maintenance platform engineered for **JK Garment** to minimize sewing floor downtime, intelligently dispatch mechanics, track 9-stage repairs, control spare parts inventory, and deliver live factory analytics on **Firebase Spark (Free)** + **Vercel (Free)**.
 
 ---
-
+![alt text](image.png)
 ## 1. Project Vision & Core Objective
 
 In an apparel manufacturing floor, unmonitored sewing machine breakdowns cause line bottlenecks, missed production targets, and wasted operator hours. **AF-BMMS** replaces manual radio/paper breakdown reporting with a unified digital workflow:
