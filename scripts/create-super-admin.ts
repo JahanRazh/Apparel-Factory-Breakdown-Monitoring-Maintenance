@@ -172,7 +172,24 @@ async function main() {
       emailVerified: true,
     });
     console.log(`Updated existing Firebase Auth user: ${email} (${uid})`);
-  } catch {
+  } catch (lookupError: unknown) {
+    const code =
+      lookupError &&
+      typeof lookupError === "object" &&
+      "code" in lookupError
+        ? String((lookupError as { code?: unknown }).code)
+        : "";
+
+    if (code === "auth/configuration-not-found") {
+      throw new Error(
+        "Firebase Authentication is not initialized for this project. Open Firebase Console -> Build -> Authentication -> click 'Get started' and enable 'Email/Password'."
+      );
+    }
+
+    if (code !== "auth/user-not-found") {
+      throw lookupError;
+    }
+
     const created = await adminAuth.createUser({
       email,
       password,
