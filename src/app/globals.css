@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --surface-bg: #f4f6f9;
+    --surface-card: #ffffff;
+    --brand-navy: #0f294a;
+    --brand-navy-hover: #173b69;
+  }
+
+  .dark {
+    --surface-bg: #0b1120;
+    --surface-card: #111827;
+  }
+
+  body {
+    background-color: var(--surface-bg);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Sinhala", sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+}

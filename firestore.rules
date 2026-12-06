@@ -1,0 +1,188 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // -------------------------------------------------------------------------
+    // Helper Functions (Server-enforced RBAC & Active Account Verification)
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function userExists() {
+      return isSignedIn() && exists(userDocPath());
+    }
+
+    function userData() {
+      return get(userDocPath()).data;
+    }
+
+    function isActiveUser() {
+      return userExists() && userData().isActive == true;
+    }
+
+    function effectiveRole() {
+      return request.auth.token.role != null
+        ? request.auth.token.role
+        : userData().role;
+    }
+
+    function isSuperAdmin() {
+      return isActiveUser() && effectiveRole() == 'super_admin';
+    }
+
+    function isMaintenanceManager() {
+      return isActiveUser() && effectiveRole() == 'maintenance_manager';
+    }
+
+    function isSupervisor() {
+      return isActiveUser() && effectiveRole() == 'supervisor';
+    }
+
+    function isOperator() {
+      return isActiveUser() && effectiveRole() == 'operator';
+    }
+
+    function isMechanic() {
+      return isActiveUser() && effectiveRole() == 'mechanic';
+    }
+
+    function hasAnyRole(roles) {
+      return isActiveUser() && effectiveRole() in roles;
+    }
+
+    // -------------------------------------------------------------------------
+    // users: Public registration is strictly forbidden.
+    // Users may read their own profile; only Super Admin or Admin SDK manages users.
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      allow read: if isSignedIn() && (request.auth.uid == userId || isSuperAdmin() || isMaintenanceManager());
+      // Prevent client-side self-registration or privilege escalation
+      allow create: if false;
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && isActiveUser()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['preferredLanguage', 'lastLoginAt', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // roles: Role definitions managed by Super Admin / Admin SDK only
+    // -------------------------------------------------------------------------
+    match /roles/{roleId} {
+      allow read: if isActiveUser();
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // modules & production_lines & machines
+    // -------------------------------------------------------------------------
+    match /modules/{moduleId} {
+      allow read: if isActiveUser();
+      allow write: if isSuperAdmin();
+    }
+
+    match /production_lines/{lineId} {
+      allow read: if isActiveUser();
+      allow write: if isSuperAdmin();
+    }
+
+    match /machines/{machineId} {
+      allow read: if isActiveUser();
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin() || isMaintenanceManager();
+    }
+
+    // -------------------------------------------------------------------------
+    // mechanics
+    // -------------------------------------------------------------------------
+    match /mechanics/{mechanicId} {
+      allow read: if isActiveUser();
+      allow create, delete: if isSuperAdmin() || isMaintenanceManager();
+      allow update: if isSuperAdmin()
+        || isMaintenanceManager()
+        || (isMechanic() && resource.data.userId == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['availability', 'updatedAt']));
+    }
+
+    // -------------------------------------------------------------------------
+    // breakdowns
+    // -------------------------------------------------------------------------
+    match /breakdowns/{breakdownId} {
+      allow read: if isActiveUser();
+      allow create: if hasAnyRole(['super_admin', 'maintenance_manager', 'supervisor', 'operator'])
+        && request.resource.data.reportedBy == request.auth.uid;
+      allow update: if hasAnyRole(['super_admin', 'maintenance_manager', 'supervisor', 'mechanic']);
+      allow delete: if isSuperAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // assignments & repair_logs
+    // -------------------------------------------------------------------------
+    match /assignments/{assignmentId} {
+      allow read: if isActiveUser();
+      allow create, update: if hasAnyRole(['super_admin', 'maintenance_manager', 'supervisor', 'mechanic']);
+      allow delete: if isSuperAdmin();
+    }
+
+    match /repair_logs/{logId} {
+      allow read: if isActiveUser();
+      allow create: if hasAnyRole(['super_admin', 'maintenance_manager', 'supervisor', 'mechanic'])
+        && request.resource.data.updatedBy == request.auth.uid;
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // spare_parts & spare_parts_requests
+    // -------------------------------------------------------------------------
+    match /spare_parts/{partId} {
+      allow read: if isActiveUser();
+      allow write: if hasAnyRole(['super_admin', 'maintenance_manager']);
+    }
+
+    match /spare_parts_requests/{requestId} {
+      allow read: if isActiveUser();
+      allow create: if hasAnyRole(['super_admin', 'maintenance_manager', 'mechanic']);
+      allow update: if hasAnyRole(['super_admin', 'maintenance_manager']);
+      allow delete: if isSuperAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // notifications: Users can read & mark their own notifications read
+    // -------------------------------------------------------------------------
+    match /notifications/{notificationId} {
+      allow read: if isActiveUser() && (resource.data.recipientId == request.auth.uid || isSuperAdmin());
+      allow create: if false; // Server-side Admin SDK only
+      allow update: if isActiveUser()
+        && resource.data.recipientId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead', 'readAt']);
+      allow delete: if isSuperAdmin();
+    }
+
+    // -------------------------------------------------------------------------
+    // audit_logs: Append-only via Server-side Admin SDK; readable only by Super Admin
+    // -------------------------------------------------------------------------
+    match /audit_logs/{logId} {
+      allow read: if isSuperAdmin();
+      allow write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // system_settings: Readable by active users; writable only via Super Admin / Server
+    // -------------------------------------------------------------------------
+    match /system_settings/{settingId} {
+      allow read: if isActiveUser();
+      allow write: if isSuperAdmin();
+    }
+
+    // Default deny for anything unmatched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
