@@ -14,7 +14,6 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
-  Factory,
   Loader2,
   Lock,
   Mail,
@@ -24,8 +23,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getFirebaseClientAuth } from "@/lib/firebase/client";
 import { mapFirebaseAuthError } from "@/lib/firebase/errors";
-import { LanguageToggle } from "@/components/ui/LanguageToggle";
-import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { AuthShell } from "./AuthShell";
 import type { AuthenticatedSession } from "@/types/auth";
 
 export function LoginForm() {
@@ -136,31 +134,8 @@ export function LoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-between bg-[#F4F6F9] dark:bg-slate-950">
-      {/* Top utility bar */}
-      <header className="flex items-center justify-between border-b border-slate-200/80 bg-white/80 px-4 py-3 backdrop-blur-sm sm:px-8 dark:border-slate-800 dark:bg-slate-900/80">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#0F294A] text-white shadow-xs dark:bg-blue-600">
-            <Factory className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="text-sm font-bold tracking-wide text-[#0F294A] dark:text-white">
-              {dict.brand.company}
-            </p>
-            <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-              {dict.brand.systemAbbr}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-          <ThemeToggle />
-        </div>
-      </header>
-
-      {/* Main split container */}
-      <main className="mx-auto flex w-full max-w-5xl flex-1 items-center justify-center px-4 py-8 sm:px-6">
-        <div className="grid w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+    <AuthShell maxWidthClass="max-w-5xl">
+      <div className="grid w-full overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
           {/* Brand Panel */}
           <div className="relative flex flex-col justify-between bg-gradient-to-br from-[#0F294A] via-[#13345E] to-[#0A1D36] p-8 text-white lg:col-span-5 lg:p-10">
             <div>
@@ -362,13 +337,7 @@ export function LoginForm() {
               </form>
             </div>
           </div>
-        </div>
-      </main>
-
-      <footer className="py-4 text-center text-xs text-slate-500 dark:text-slate-400">
-        &copy; {new Date().getFullYear()} {dict.brand.copyright} &middot;{" "}
-        {dict.brand.systemAbbr}
-      </footer>
-    </div>
+      </div>
+    </AuthShell>
   );
 }

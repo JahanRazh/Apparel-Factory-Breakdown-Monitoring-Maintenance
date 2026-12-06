@@ -6,10 +6,10 @@ import {
   dispatchNotifications,
   getManagementRecipientIds,
 } from "@/lib/assignments/notifications-server";
+import { getUserNotifications } from "@/lib/repositories/operations-repository";
 import {
   FIRESTORE_COLLECTIONS,
   type BreakdownDocument,
-  type NotificationDocument,
 } from "@/types/firestore";
 
 export const runtime = "nodejs";
@@ -24,19 +24,7 @@ export async function GET() {
   }
 
   try {
-    const db = getAdminDb();
-    const snap = await db
-      .collection(FIRESTORE_COLLECTIONS.NOTIFICATIONS)
-      .where("recipientId", "==", authResult.session.uid)
-      .limit(100)
-      .get()
-      .catch(() => db.collection(FIRESTORE_COLLECTIONS.NOTIFICATIONS).get());
-
-    const notifications: NotificationDocument[] = snap.docs
-      .map((doc) => ({ ...(doc.data() as NotificationDocument), id: doc.id }))
-      .filter((n) => n.recipientId === authResult.session.uid)
-      .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
-
+    const notifications = await getUserNotifications(authResult.session.uid);
     const unreadCount = notifications.filter((n) => !n.isRead).length;
 
     return NextResponse.json(

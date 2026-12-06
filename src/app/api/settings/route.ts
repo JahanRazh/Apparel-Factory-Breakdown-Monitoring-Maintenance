@@ -7,6 +7,7 @@ import {
   getClientIp,
 } from "@/lib/firebase/api-helpers";
 import { DEFAULT_MACHINE_TYPES } from "@/lib/constants/machines";
+import { getSystemSettings } from "@/lib/repositories/settings-repository";
 import {
   FIRESTORE_COLLECTIONS,
   type SystemSettingsDocument,
@@ -24,42 +25,7 @@ export async function GET() {
   }
 
   try {
-    const db = getAdminDb();
-    const snap = await db
-      .collection(FIRESTORE_COLLECTIONS.SYSTEM_SETTINGS)
-      .doc("default")
-      .get();
-
-    const data = snap.exists
-      ? (snap.data() as Partial<SystemSettingsDocument>)
-      : {};
-
-    const settings: SystemSettingsDocument = {
-      id: "default",
-      factoryName: data.factoryName || "JK Garment",
-      systemAbbreviation: data.systemAbbreviation || "AF-BMMS",
-      defaultLanguage: data.defaultLanguage === "si" ? "si" : "en",
-      machineTypes:
-        Array.isArray(data.machineTypes) && data.machineTypes.length > 0
-          ? data.machineTypes
-          : DEFAULT_MACHINE_TYPES,
-      assignmentMode:
-        data.assignmentMode ||
-        ((data.autoAssignmentEnabled ?? true) ? "automatic" : "manual"),
-      assignmentWeights: data.assignmentWeights || {
-        skillMatch: 40,
-        availability: 25,
-        proximity: 20,
-        workload: 15,
-      },
-      assignmentTimeoutMinutes: data.assignmentTimeoutMinutes ?? 10,
-      requireSupervisorVerification:
-        data.requireSupervisorVerification ?? true,
-      autoAssignmentEnabled: data.autoAssignmentEnabled ?? true,
-      updatedAt: data.updatedAt || new Date().toISOString(),
-      updatedBy: data.updatedBy || "system",
-    };
-
+    const settings = await getSystemSettings();
     return NextResponse.json({ settings }, { status: 200 });
   } catch (error) {
     console.error("Failed to fetch settings:", error);

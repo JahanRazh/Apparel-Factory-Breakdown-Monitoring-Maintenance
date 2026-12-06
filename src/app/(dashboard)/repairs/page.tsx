@@ -1,11 +1,11 @@
 import React from "react";
 import { requireServerSession } from "@/lib/firebase/auth-server";
 import { getAdminDb, isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { getSystemSettings } from "@/lib/repositories/settings-repository";
 import {
   FIRESTORE_COLLECTIONS,
   type BreakdownDocument,
   type MechanicDocument,
-  type SystemSettingsDocument,
 } from "@/types/firestore";
 import { RepairsClient } from "@/components/repairs/RepairsClient";
 
@@ -20,18 +20,17 @@ export default async function RepairsPage() {
   ]);
 
   let breakdowns: BreakdownDocument[] = [];
-  let requireSupervisorVerification = true;
+  const settings = await getSystemSettings();
 
   if (isFirebaseAdminConfigured()) {
     const db = getAdminDb();
-    const [bSnap, settingsSnap, mechSnap] = await Promise.all([
+    const [bSnap, mechSnap] = await Promise.all([
       db
         .collection(FIRESTORE_COLLECTIONS.BREAKDOWNS)
         .orderBy("reportedAt", "desc")
         .limit(100)
         .get()
         .catch(() => db.collection(FIRESTORE_COLLECTIONS.BREAKDOWNS).get()),
-      db.collection(FIRESTORE_COLLECTIONS.SYSTEM_SETTINGS).doc("default").get(),
       session.role === "mechanic"
         ? db
             .collection(FIRESTORE_COLLECTIONS.MECHANICS)
@@ -39,12 +38,6 @@ export default async function RepairsPage() {
             .get()
         : Promise.resolve(null),
     ]);
-
-    const settingsData = settingsSnap.data() as
-      | Partial<SystemSettingsDocument>
-      | undefined;
-    requireSupervisorVerification =
-      settingsData?.requireSupervisorVerification ?? true;
 
     const mechanicIds = mechSnap
       ? mechSnap.docs.map((d) => (d.data() as MechanicDocument).id || d.id)
@@ -65,7 +58,7 @@ export default async function RepairsPage() {
   return (
     <RepairsClient
       initialBreakdowns={breakdowns}
-      requireSupervisorVerification={requireSupervisorVerification}
+      requireSupervisorVerification={settings.requireSupervisorVerification}
     />
   );
 }

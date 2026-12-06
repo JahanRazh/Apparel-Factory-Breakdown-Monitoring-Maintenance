@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { getAdminDb } from "@/lib/firebase/admin";
 import { verifyRequestSession, writeAuditLog } from "@/lib/firebase/auth-server";
@@ -22,9 +23,8 @@ import {
 export const runtime = "nodejs";
 
 function generateBreakdownRef(): string {
-  const now = new Date();
-  const datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
-  const randPart = Math.floor(1000 + Math.random() * 9000);
+  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const randPart = randomBytes(3).toString("hex").toUpperCase();
   return `BRK-${datePart}-${randPart}`;
 }
 
